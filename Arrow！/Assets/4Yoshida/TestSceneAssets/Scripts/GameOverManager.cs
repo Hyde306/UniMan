@@ -28,6 +28,7 @@ namespace Yoshida.TestScene
 
 
             int Winner = 1;
+
             if (int.Parse(Regex.Match(Loser.name, @"\d+").Value) == 1)
             {
                 Winner = 2;
