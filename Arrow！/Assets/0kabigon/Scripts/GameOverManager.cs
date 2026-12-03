@@ -6,7 +6,7 @@ public class GameOverManager : MonoBehaviour
 {
     [Header("ゲームオーバー設定")]
     [SerializeField] private GameObject gameOverPanel;
-
+    
     private bool isGameOver = false;
 
     private void Start()

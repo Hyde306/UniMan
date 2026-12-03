@@ -590,6 +590,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 00f0ea14e42f1b64d9fcf1946a9b6506, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  firstBackground: {fileID: 0}
   backgrounds:
   - {fileID: 2544964962096094263, guid: b7ab43f8641755d4796d905fc26cfaee, type: 3}
   - {fileID: 2544964962096094263, guid: 7ea0aa22b5741b044bfd1b9ac2651866, type: 3}
@@ -1015,12 +1016,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: -1269390242467195563, guid: e31c6d5af1cd705478c4f2f58334c066, type: 3}
+  m_Sprite: {fileID: 21300000, guid: fd9bb7ee42464b742a38ad14c1c24cce, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.79, y: 2.84}
+  m_Size: {x: 3.57, y: 3.57}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
