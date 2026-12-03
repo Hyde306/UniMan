@@ -11,7 +11,7 @@ public class GameOverTrigger : MonoBehaviour
     {
         if (collision.gameObject.CompareTag(gameOverTag))
         {
-            gameOverManager.GameOver();
+            gameOverManager.GameOver(this);
         }
     }
 }

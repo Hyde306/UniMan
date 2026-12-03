@@ -1,39 +1,57 @@
-
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using TMPro;
+using System.Text.RegularExpressions;
+using UnityEngine.UI;
 
 public class GameOverManager : MonoBehaviour
 {
-    [Header("ゲームオーバー設定")]
     [SerializeField] private GameObject gameOverPanel;
-    
-    private bool isGameOver = false;
+    [SerializeField] private TextMeshProUGUI WinText;
+    [SerializeField] private SpriteRenderer[] CharImage;
+    [SerializeField] private Image WinnerImage;
 
-    private void Start()
+    private bool pausedByThisPanel;
+
+    private void Awake()
     {
-        Time.timeScale = 1f;
         gameOverPanel.SetActive(false);
     }
 
-    // ゲームオーバー処理
-    public void GameOver()
+    public void GameOver(GameOverTrigger Loser)
     {
-        if (isGameOver) return;
+        if (Time.timeScale == 0f)
+        {
+            return;
+        }
 
-        isGameOver = true;
 
-        // ゲーム全体を停止
+        int Winner = 1;
+
+        if (int.Parse(Regex.Match(Loser.name, @"\d+").Value) == 1)
+        {
+            Winner = 2;
+            WinText.color = Color.red;
+        }
+        else if (int.Parse(Regex.Match(Loser.name, @"\d+").Value) == 2)
+        {
+            Winner = 1;
+            WinText.color = Color.blue;
+        }
+
+        if (Winner - 1 >= 0 && CharImage[Winner - 1] != null)
+            WinnerImage.sprite = CharImage[Winner - 1].sprite;
+
+        WinText.text = "Player" + Winner + "勝利！";
+        pausedByThisPanel = true;
         Time.timeScale = 0f;
-
-        // パネルを表示
         gameOverPanel.SetActive(true);
     }
 
-    // リスタート処理
-    public void Restart()
+    private void OnDestroy()
     {
-        Time.timeScale = 1f;
-
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        if (pausedByThisPanel && Time.timeScale == 0f)
+        {
+            Time.timeScale = 1f;
+        }
     }
 }
