@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class DiagonalMove : MonoBehaviour
+public class RightDown : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 3f;
 
