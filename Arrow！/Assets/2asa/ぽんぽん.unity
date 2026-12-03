@@ -983,7 +983,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -1146,6 +1146,7 @@ MonoBehaviour:
   - {fileID: 2544964962096094263, guid: 99f81919532987b4b8099463ffda1f8c, type: 3}
   - {fileID: 2544964962096094263, guid: 95f516a40cdc77448b82785fbd0d2eae, type: 3}
   - {fileID: 2544964962096094263, guid: 7c89996875e6a1a478e81d7e3c0ae4ee, type: 3}
+  - {fileID: 2544964962096094263, guid: ff8880935a8a92747aba03c4d04c28de, type: 3}
   dest: {fileID: 1871617991}
   blockHeight: 10
   startCount: 2
