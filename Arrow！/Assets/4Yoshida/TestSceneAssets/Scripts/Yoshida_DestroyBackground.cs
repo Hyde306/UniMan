@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Yoshida.TestScene
 {
     [RequireComponent(typeof(UnityEngine.Camera))]
-    public class DestroyBackground : MonoBehaviour
+    public class Yoshida_DestroyBackground : MonoBehaviour
     {
         [SerializeField] private BackgroundManager manager;
         [SerializeField, Min(1)] private int startCount = 2;

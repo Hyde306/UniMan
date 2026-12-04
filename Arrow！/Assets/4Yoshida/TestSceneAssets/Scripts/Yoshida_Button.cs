@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 namespace Yoshida.TestScene
 {
-    public class Button : MonoBehaviour
+    public class Yoshida_Button : MonoBehaviour
     {
         [SerializeField] private string sceneName;
         [SerializeField] private bool restartCurrentScene;

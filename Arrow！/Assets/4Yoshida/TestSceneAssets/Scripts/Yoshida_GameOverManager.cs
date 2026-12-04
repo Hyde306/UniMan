@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Yoshida.TestScene
 {
-    public class GameOverManager : MonoBehaviour
+    public class Yoshida_GameOverManager : MonoBehaviour
     {
         [SerializeField] private GameObject      gameOverPanel;
         [SerializeField] private TextMeshProUGUI WinText;

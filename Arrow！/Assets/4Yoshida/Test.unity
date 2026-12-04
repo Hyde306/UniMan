@@ -1799,23 +1799,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 889430473}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 70fdedb45e6e538f940fb5017a95b72b, type: 3}
+  m_Script: {fileID: 11500000, guid: 5be14e8e47a98fa4a8ab8b6142821828, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  blankField: {fileID: 7290676961483014043, guid: 884d8086d77555518827db6bc4be8e1f, type: 3}
-  obstaclePrefabs:
-  - {fileID: 279908122202021794, guid: f50d82b468dc5e4fa80c643222779c82, type: 3}
-  - {fileID: 8285825327306443724, guid: 572049193fd25f3b9e698e81a3f3d8e1, type: 3}
-  - {fileID: 2435411787608061085, guid: 62161b3248ab54a2abb2d48613be010e, type: 3}
-  - {fileID: 6121386647886961477, guid: 5485c6588b865625ac06ceb0fba1cc96, type: 3}
-  - {fileID: 285585090105719395, guid: ceaf3a6b27695e2ababb17545a3ffcc5, type: 3}
-  leftWall: {fileID: 473006379}
-  rightWall: {fileID: 907791526}
-  blockHeight: 10
-  scrollSpeed: 5
-  maxObstacles: 3
-  obstacleGap: 1.5
-  wallGap: 2
 --- !u!4 &889430475
 Transform:
   m_ObjectHideFlags: 0
@@ -2311,12 +2297,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 3
-  m_Sprite: {fileID: 63947752829304875, guid: fd9bb7ee42464b742a38ad14c1c24cce, type: 3}
+  m_Sprite: {fileID: 21300000, guid: fd9bb7ee42464b742a38ad14c1c24cce, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 2.79, y: 2.84}
+  m_Size: {x: 1.28, y: 1.24}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

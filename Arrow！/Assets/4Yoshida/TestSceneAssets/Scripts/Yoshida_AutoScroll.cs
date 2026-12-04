@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Yoshida.TestScene
 {
     [RequireComponent(typeof(Rigidbody2D))]
-    public class AutoScroll : MonoBehaviour
+    public class Yoshida_AutoScroll : MonoBehaviour
     {
         private Rigidbody2D body;
 

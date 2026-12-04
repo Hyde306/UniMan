@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Yoshida.TestScene
 {
-    public class InfiniteRotate : MonoBehaviour
+    public class Yoshida_InfiniteRotate : MonoBehaviour
     {
         [SerializeField] private float rotateSpeed = 180f;
 

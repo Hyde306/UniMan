@@ -3,7 +3,7 @@ using UnityEngine;
 //ステージプレハブ高さ管理
 
 [DisallowMultipleComponent]
-public sealed class StagePiece : MonoBehaviour
+public sealed class Yoshida_StagePiece : MonoBehaviour
 {
     [SerializeField, Min(0.1f)] private float width = 17f;
     [SerializeField, Min(0.1f)] private float height = 10f;
