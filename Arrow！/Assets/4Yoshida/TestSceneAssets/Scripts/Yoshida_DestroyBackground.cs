@@ -1,5 +1,7 @@
 using UnityEngine;
 
+//通り過ぎたステージ消す
+
 namespace Yoshida.TestScene
 {
     [RequireComponent(typeof(UnityEngine.Camera))]
