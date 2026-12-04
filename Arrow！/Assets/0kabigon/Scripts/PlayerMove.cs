@@ -1,251 +1,235 @@
+ï»¿using UnityEngine;
+using UnityEngine.Events;
+using Yoshida;
 
-using UnityEngine;
-
-// Inspector‚Å‘I‘ğ‚Å‚«‚é‘€ìƒ^ƒCƒv
-public enum PlayerInputType
+// å·¦å³ã®é€²è¡Œæ–¹å‘ã‚’åˆ‡ã‚Šæ›¿ãˆãªãŒã‚‰å¸¸ã«ä¸Šã¸é€²ã‚€ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ï¼ˆç¸¦ã‚¹ã‚¯ãƒ­ãƒ¼ãƒ«ç”¨ï¼‰ã€‚
+[RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
+[DisallowMultipleComponent]
+public sealed class PlayerMove : MonoBehaviour
 {
-    Space,      // ƒXƒy[ƒXƒL[
-    LeftShift,  // ¶ShiftƒL[
-    MouseLeft,  // ƒ}ƒEƒX¶ƒNƒŠƒbƒN
-    MouseRight  // ƒ}ƒEƒX‰EƒNƒŠƒbƒN
-}
+    [Header("ç§»å‹•")]
+    [SerializeField, Min(0.1f)] private float speed = 7f;
+    [SerializeField, Range(5f, 80f)] private float diagonalAngle = 45f;
+    [SerializeField, Min(1f)] private float visualTurnSpeed = 2400f;
+    [SerializeField] private bool snapVisualRotation = true;
 
-public class PlayerMove : MonoBehaviour
-{
-    [Header("ˆÚ“®İ’è")]
-    [SerializeField] private float moveSpeed = 5f; // ’Êí‚ÌˆÚ“®‘¬“x
-    [SerializeField] private float dashSpeed = 10f; // ƒ_ƒbƒVƒ…’†‚ÌˆÚ“®‘¬“x
-    [SerializeField] private int startDirection = 1; // ‰Šú•ûŒüi1‚È‚ç‰EA-1‚È‚ç¶j
+    [Tooltip("å‘ãã«åˆã‚ã›ã¦å›è»¢ã•ã›ã‚‹è¦‹ãŸç›®ï¼ˆä»»æ„ï¼‰")]
+    [SerializeField] private Transform visual;
 
-    [Header("‘€ìİ’è")]
-    [SerializeField] private PlayerInputType directionKey = PlayerInputType.Space; // ˆÚ“®E•ûŒüØ‚è‘Ö‚¦
-    [SerializeField] private PlayerInputType dashKey = PlayerInputType.LeftShift; // ƒ_ƒbƒVƒ…
+    [Header("å…¥åŠ›")]
+    [SerializeField] private Yoshida_InputButton turnButton = Yoshida_InputButton.Space;
+    [SerializeField] private bool allowMouseClick = true;
 
-    [Header("“–‚½‚è”»’èİ’è")]
-    [SerializeField] private LayerMask wallLayer; // •Ç‚ÌƒŒƒCƒ„[
-    [SerializeField] private float checkDistance = 0.05f; // •Ç‚Æ‚Ì”»’è‹——£
+    [Header("å½“ãŸã‚Šåˆ¤å®š")]
+    [Tooltip("ã“ã®ã‚¿ã‚°ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’å£ãƒ»éšœå®³ç‰©ã¨ã—ã¦æ‰±ã†")]
+    [SerializeField] private string wallTag = "Wall";
 
-    [Header("‚Í‚¶‚«İ’è")]
-    [SerializeField] private string targetTag = "Player"; // ‚Í‚¶‚­‘ÎÛ‚Ìƒ^ƒO
-    [SerializeField] private float knockbackForce = 5f; // ’Êí‚Ì‚Í‚¶‚­‹­‚³
-    [SerializeField] private float dashKnockbackForce = 12f; // ƒ_ƒbƒVƒ…’†‚Ì‚Í‚¶‚­‹­‚³
-    [SerializeField] private float knockbackDuration = 0.2f; // ƒmƒbƒNƒoƒbƒNŒp‘±ŠÔ
+    [Header("ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼")]
+    [Tooltip("æœªè¨­å®šãªã‚‰ MainCamera")]
+    [SerializeField] private UnityEngine.Camera gameplayCamera;
+    [SerializeField, Min(1f)] private float deathDistanceBelowCamera = 7f;
+    [SerializeField] private Yoshida_InputButton restartButton = Yoshida_InputButton.R;
 
-    private Rigidbody2D rb; // Rigidbody2D
-    private Collider2D playerCollider; // ƒvƒŒƒCƒ„[‚Ì“–‚½‚è”»’è
+    [Tooltip("æ­»ã‚“ã ç¬é–“ã«å‘¼ã°ã‚Œã‚‹ï¼ˆã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ç”»é¢ã®è¡¨ç¤ºãªã©ï¼‰")]
+    [SerializeField] private UnityEvent onDied = new UnityEvent();
 
-    private bool isMoving = false; // ˆÚ“®’†‚©‚Ç‚¤‚©
-    private bool isBlocked = false; // •Ç‚É“–‚½‚Á‚Ä‚¢‚é‚©
-    private int moveDirection; // Œ»İ‚ÌˆÚ“®•ûŒü
+    private Rigidbody2D body;
+    private int horizontalDirection = 1;
+    private Vector2 moveDirection;
+    private Vector2 wallDirection;
+    private Vector2 wallNormal;
+    private bool touchingWall;
+    private bool dead;
 
-    private bool isKnockback = false; // ƒmƒbƒNƒoƒbƒN’†‚©‚Ç‚¤‚©
-    private float knockbackTimer = 0f; // ƒmƒbƒNƒoƒbƒNc‚èŠÔ
+    public bool IsDead => dead;
+    public UnityEvent OnDied => onDied;
 
-    void Awake()
+    private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
-        playerCollider = GetComponent<Collider2D>();
+        body = GetComponent<Rigidbody2D>();
+        body.gravityScale = 0f;
+        body.freezeRotation = true;
 
-        // Inspector‚Åİ’è‚µ‚½‰Šú•ûŒü‚ğ”½‰f
-        moveDirection = startDirection >= 0 ? 1 : -1;
+        if (gameplayCamera == null)
+        {
+            gameplayCamera = UnityEngine.Camera.main;
+        }
+
+        RefreshInputDirection();
+        UpdateVisualDirection(true);
     }
 
-    void Update()
+    private void Update()
     {
-        // İ’è‚µ‚½‘€ì‚ÅˆÚ“®ŠJnE•ûŒü”½“]
-        if (InputDown(directionKey))
+        if (dead)
         {
-            if (!isMoving)
+            if (Yoshida_Input.GetButtonDown(restartButton))
             {
-                isMoving = true;
-            }
-            else
-            {
-                moveDirection *= -1;
+                Yoshida_SceneUtility.ReloadCurrentScene();
             }
 
-            // •ûŒü‚ğØ‚è‘Ö‚¦‚½‚Ì‚Å’â~ó‘Ô‚ğ‰ğœ
-            isBlocked = false;
+            return;
+        }
+
+        if (Yoshida_Input.GetButtonDown(turnButton) ||
+            (allowMouseClick && Yoshida_Input.GetButtonDown(Yoshida_InputButton.MouseLeft)))
+        {
+            Turn();
+        }
+
+        UpdateVisualDirection(false);
+
+        if (gameplayCamera != null &&
+            transform.position.y < gameplayCamera.transform.position.y - deathDistanceBelowCamera)
+        {
+            Die();
         }
     }
 
-    void FixedUpdate()
+    private void FixedUpdate()
     {
-        if (rb == null || playerCollider == null)
+        if (dead)
+        {
+            body.linearVelocity = Vector2.zero;
+            return;
+        }
+
+        Vector2 direction = touchingWall ? wallDirection : moveDirection;
+        body.linearVelocity = direction.normalized * speed;
+    }
+
+    /// <summary>å·¦å³ã®é€²è¡Œæ–¹å‘ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹ã€‚ãƒœã‚¿ãƒ³å…¥åŠ›ä»¥å¤–ï¼ˆUI ãƒœã‚¿ãƒ³ãªã©ï¼‰ã‹ã‚‰å‘¼ã‚“ã§ã‚‚ã‚ˆã„ã€‚</summary>
+    public void Turn()
+    {
+        if (dead)
         {
             return;
         }
 
-        // ƒmƒbƒNƒoƒbƒN’†‚Í’Êí‚ÌˆÚ“®ˆ—‚ğ’â~
-        if (isKnockback)
-        {
-            knockbackTimer -= Time.fixedDeltaTime;
+        horizontalDirection *= -1;
+        RefreshInputDirection();
 
-            if (knockbackTimer <= 0f)
-            {
-                isKnockback = false;
-            }
-            else
-            {
-                return;
-            }
+        // å£ã‹ã‚‰é›¢ã‚Œã‚‹æ–¹å‘ã«åˆ‡ã‚Šæ›¿ãˆãŸã¨ãã ã‘ã€å£æ²¿ã„ç§»å‹•ã‚’è§£é™¤ã™ã‚‹ã€‚
+        if (touchingWall && Vector2.Dot(moveDirection, wallNormal) >= 0f)
+        {
+            touchingWall = false;
         }
 
-        // ˆÚ“®ŠJn‘O‚Í’â~
-        if (!isMoving)
+        UpdateVisualDirection(true);
+    }
+
+    /// <summary>ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚’å€’ã™ã€‚ä»–ã®ã‚¹ã‚¯ãƒªãƒ—ãƒˆã‹ã‚‰å‘¼ã‚“ã§ã‚‚ã‚ˆã„ã€‚</summary>
+    public void Die()
+    {
+        if (dead)
         {
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             return;
         }
 
-        // is•ûŒü‚É•Ç‚ª‚ ‚é‚©Šm”F
-        Bounds bounds = playerCollider.bounds;
+        dead = true;
+        body.linearVelocity = Vector2.zero;
+        Debug.Log($"GAME OVER - {restartButton} ã‚­ãƒ¼ã§ãƒªãƒˆãƒ©ã‚¤", this);
+        onDied.Invoke();
+    }
 
-        Vector2 checkPosition = new Vector2(
-            moveDirection > 0 ? bounds.max.x : bounds.min.x,
-            bounds.center.y
-        );
+    private void RefreshInputDirection()
+    {
+        moveDirection = Quaternion.Euler(0f, 0f, -horizontalDirection * diagonalAngle) * Vector2.up;
+    }
 
-        RaycastHit2D hit = Physics2D.Raycast(
-            checkPosition,
-            Vector2.right * moveDirection,
-            checkDistance,
-            wallLayer
-        );
-
-        // •Ç‚É“–‚½‚Á‚½‚ç’â~
-        if (hit.collider != null)
+    private void UpdateVisualDirection(bool forceImmediate)
+    {
+        if (visual == null)
         {
-            isBlocked = true;
-        }
-
-        // •Ç‚É“–‚½‚Á‚Ä‚¢‚éŠÔ‚Í’â~
-        if (isBlocked)
-        {
-            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             return;
         }
 
-        // İ’è‚µ‚½‘€ì‚ğ‰Ÿ‚µ‚Ä‚¢‚éŠÔ‚Íƒ_ƒbƒVƒ…‘¬“x‚É‚·‚é
-        float currentSpeed = moveSpeed;
+        Vector2 direction = touchingWall ? wallDirection : moveDirection;
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
+        Quaternion targetRotation = Quaternion.Euler(0f, 0f, angle);
 
-        if (InputHeld(dashKey))
+        if (snapVisualRotation || forceImmediate)
         {
-            currentSpeed = dashSpeed;
+            visual.rotation = targetRotation;
+            return;
         }
 
-        // İ’è‚³‚ê‚½•ûŒü‚ÉˆÚ“®
-        rb.linearVelocity = new Vector2(
-            moveDirection * currentSpeed,
-            rb.linearVelocity.y
-        );
+        visual.rotation = Quaternion.RotateTowards(
+            visual.rotation,
+            targetRotation,
+            visualTurnSpeed * Time.deltaTime);
     }
 
-    // ƒL[‚Ü‚½‚Íƒ}ƒEƒXƒ{ƒ^ƒ“‚ğ‰Ÿ‚µ‚½uŠÔ‚ğ”»’è
-    private bool InputDown(PlayerInputType inputType)
-    {
-        switch (inputType)
-        {
-            case PlayerInputType.Space:
-                return Input.GetKeyDown(KeyCode.Space);
-
-            case PlayerInputType.LeftShift:
-                return Input.GetKeyDown(KeyCode.LeftShift);
-
-            case PlayerInputType.MouseLeft:
-                return Input.GetMouseButtonDown(0);
-
-            case PlayerInputType.MouseRight:
-                return Input.GetMouseButtonDown(1);
-        }
-
-        return false;
-    }
-
-    // ƒL[‚Ü‚½‚Íƒ}ƒEƒXƒ{ƒ^ƒ“‚ğ‰Ÿ‚µ‚Ä‚¢‚éŠÔ‚ğ”»’è
-    private bool InputHeld(PlayerInputType inputType)
-    {
-        switch (inputType)
-        {
-            case PlayerInputType.Space:
-                return Input.GetKey(KeyCode.Space);
-
-            case PlayerInputType.LeftShift:
-                return Input.GetKey(KeyCode.LeftShift);
-
-            case PlayerInputType.MouseLeft:
-                return Input.GetMouseButton(0);
-
-            case PlayerInputType.MouseRight:
-                return Input.GetMouseButton(1);
-        }
-
-        return false;
-    }
-
-    // Playerƒ^ƒO‚ÌƒIƒuƒWƒFƒNƒg‚É“–‚½‚Á‚½‚ç‰¡•ûŒü‚É‚Í‚¶‚­
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // w’è‚µ‚½ƒ^ƒOˆÈŠO‚È‚ç‰½‚à‚µ‚È‚¢
-        if (!collision.gameObject.CompareTag(targetTag))
-        {
-            return;
-        }
-
-        // Rigidbody2D‚ª‚È‚¢ê‡‚Í‰½‚à‚µ‚È‚¢
-        if (rb == null)
-        {
-            return;
-        }
-
-        // ƒ_ƒbƒVƒ…’†‚©‚Ç‚¤‚©‚ğ”»’è
-        bool isDashing = InputHeld(dashKey);
-
-        // ‚Í‚¶‚­‹­‚³‚ğŒˆ’è
-        float force = isDashing ? dashKnockbackForce : knockbackForce;
-
-        // ‘Šè‚©‚ç—£‚ê‚é‰¡•ûŒü‚ğŒvZ
-        float direction = transform.position.x < collision.transform.position.x ? -1f : 1f;
-
-        // ˆÚ“®•ûŒü‚ğƒmƒbƒNƒoƒbƒN‚µ‚½•ûŒü‚ÉØ‚è‘Ö‚¦‚é
-        moveDirection = (int)direction;
-
-        // ƒmƒbƒNƒoƒbƒN’†‚É‚·‚é
-        isKnockback = true;
-        knockbackTimer = knockbackDuration;
-
-        // ‰¡•ûŒü‚Ì‘¬“x‚ğƒŠƒZƒbƒg
-        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-
-        // ‰¡•ûŒü‚É‚Í‚¶‚­
-        rb.AddForce(
-            Vector2.right * direction * force,
-            ForceMode2D.Impulse
-        );
+        HandleWallCollision(collision);
     }
 
-    void OnDrawGizmosSelected()
+    private void OnCollisionStay2D(Collision2D collision)
     {
-        // •Ç‚Ì”»’èˆÊ’u‚ğSceneƒrƒ…[‚É•\¦
-        Collider2D col = GetComponent<Collider2D>();
+        HandleWallCollision(collision);
+    }
 
-        if (col == null)
+    private void HandleWallCollision(Collision2D collision)
+    {
+        if (dead || !IsWall(collision.gameObject) || collision.contactCount == 0)
         {
             return;
         }
 
-        Bounds bounds = col.bounds;
+        Vector2 bestSideNormal = Vector2.zero;
+        float bestHorizontalScore = 0f;
 
-        Vector2 checkPosition = new Vector2(
-            moveDirection > 0 ? bounds.max.x : bounds.min.x,
-            bounds.center.y
-        );
+        for (int index = 0; index < collision.contactCount; index++)
+        {
+            Vector2 normal = collision.GetContact(index).normal;
 
-        Gizmos.color = Color.red;
+            // éšœå®³ç‰©ã®ä¸‹é¢ã«è¡çªã—ãŸã‚‰ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ã€‚
+            if (normal.y < -0.65f)
+            {
+                Die();
+                return;
+            }
 
-        Gizmos.DrawLine(
-            checkPosition,
-            checkPosition + Vector2.right * moveDirection * checkDistance
-        );
+            float horizontalScore = Mathf.Abs(normal.x);
+            bool movingIntoWall = Vector2.Dot(moveDirection, normal) < 0f;
+            if (horizontalScore > 0.35f && movingIntoWall && horizontalScore > bestHorizontalScore)
+            {
+                bestHorizontalScore = horizontalScore;
+                bestSideNormal = normal;
+            }
+        }
+
+        // å´é¢ã«ã¶ã¤ã‹ã£ãŸã‚‰ã€ç§»å‹•ã¨è¦‹ãŸç›®ã‚’ãã®å£ã¨å¹³è¡Œã«æƒãˆã‚‹ã€‚
+        if (bestHorizontalScore > 0f)
+        {
+            wallNormal = bestSideNormal;
+            wallDirection = new Vector2(-wallNormal.y, wallNormal.x).normalized;
+            if (wallDirection.y < 0f)
+            {
+                wallDirection = -wallDirection;
+            }
+
+            touchingWall = true;
+            body.linearVelocity = wallDirection * speed;
+            UpdateVisualDirection(true);
+        }
+        else
+        {
+            touchingWall = false;
+        }
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        if (IsWall(collision.gameObject))
+        {
+            touchingWall = false;
+        }
+    }
+
+    private bool IsWall(GameObject other)
+    {
+        return !string.IsNullOrEmpty(wallTag) && other.CompareTag(wallTag);
     }
 }
