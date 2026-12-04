@@ -1,31 +1,35 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace Yoshida.TestScene
 {
-    public enum PlayerInputType
-    {
-        Space,
-        LeftShift,
-        MouseLeft,
-        MouseRight
-    }
-
-    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
+    /// <summary>
+    /// 左右に動くプレイヤー（対戦用）。
+    /// ・方向キー：最初の 1 回で動き出し、以降は押すたびに左右反転
+    /// ・ダッシュキー：押している間だけ速くなる
+    /// ・プレイヤー同士がぶつかると、速さと向きに応じて弾き合う
+    /// 縦位置は開始時の高さ（レーン）に戻ろうとする。操作キーはインスペクターで変更できる。
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
     public class Yoshida_PlayerMove : MonoBehaviour
     {
         [Header("移動")]
         [SerializeField, Min(0f)] private float moveSpeed = 5f;
         [SerializeField, Min(0f)] private float dashSpeed = 10f;
+
+        [Tooltip("最初に動く向き（1 = 右、-1 = 左）")]
         [SerializeField] private int startDirection = 1;
+
+        [Tooltip("押されて縦にずれたとき、元の高さに戻る速さ")]
         [SerializeField, Min(0f)] private float verticalRecoverySpeed = 4f;
 
         [Header("操作")]
-        [SerializeField] private PlayerInputType directionKey = PlayerInputType.Space;
-        [SerializeField] private PlayerInputType dashKey = PlayerInputType.LeftShift;
+        [SerializeField] private Yoshida_InputButton directionKey = Yoshida_InputButton.Space;
+        [SerializeField] private Yoshida_InputButton dashKey = Yoshida_InputButton.LeftShift;
+
+        [Header("当たり判定")]
+        [Tooltip("このタグのものは「止まる壁」として扱わず、そのまま接触する（ゲームオーバー判定用）")]
+        [SerializeField] private string passThroughTag = "GameOver";
 
         [Header("プレイヤー同士の衝突")]
         [SerializeField, Min(0f)] private float knockbackForce = 10f;
@@ -35,39 +39,50 @@ namespace Yoshida.TestScene
         [SerializeField, Min(0f)] private float selfRecoil = 0.25f;
         [SerializeField, Min(0f)] private float minimumImpactSpeed = 0.5f;
 
+        private const float Skin = 0.01f;
+
+        private readonly List<RaycastHit2D> obstacleHits = new List<RaycastHit2D>(8);
         private Rigidbody2D body;
-        private CircleCollider2D bodyCollider;
+        private Collider2D bodyCollider;
         private SpriteRenderer playerSprite;
-        private bool rightFacingFlip;
         private PhysicsMaterial2D contactMaterial;
+        private ContactFilter2D solidColliders;
+        private bool rightFacingFlip;
         private float laneY;
         private int moveDirection;
+        private int facingDirection;
         private bool isMoving;
         private bool dashHeld;
-        private readonly List<RaycastHit2D> obstacleHits = new List<RaycastHit2D>(8);
-        private ContactFilter2D solidColliders;
         private Vector2 velocityBeforeStep;
-        private int facingDirection;
         private double resolvedAt = double.NegativeInfinity;
         private float knockbackRemaining;
         private float knockbackElapsed;
         private float knockbackPeakSpeed;
         private Vector2 knockbackDirection;
 
+        /// <summary>false にすると入力を受け付けない（カウントダウン中など）。</summary>
+        public bool InputEnabled { get; set; } = true;
+        public bool IsMoving => isMoving;
+        public bool IsDashing => isMoving && dashHeld;
+        public int MoveDirection => moveDirection;
+
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
-            bodyCollider = GetComponent<CircleCollider2D>();
+            bodyCollider = GetComponent<Collider2D>();
             playerSprite = GetComponent<SpriteRenderer>();
+
             body.constraints = RigidbodyConstraints2D.FreezeRotation;
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
-            contactMaterial = new PhysicsMaterial2D("Test Player Contact")
+
+            contactMaterial = new PhysicsMaterial2D("Yoshida Player Contact")
             {
                 friction = 0f,
                 bounciness = 0f
             };
             bodyCollider.sharedMaterial = contactMaterial;
+
             laneY = body.position.y;
             moveDirection = startDirection >= 0 ? 1 : -1;
             if (playerSprite != null)
@@ -89,12 +104,13 @@ namespace Yoshida.TestScene
 
         private void Update()
         {
-            if (Time.timeScale == 0f)
+            if (Time.timeScale == 0f || !InputEnabled)
             {
+                dashHeld = false;
                 return;
             }
 
-            if (ReadInput(directionKey, true))
+            if (Yoshida_Input.GetButtonDown(directionKey))
             {
                 if (isMoving)
                 {
@@ -108,7 +124,7 @@ namespace Yoshida.TestScene
                 }
             }
 
-            dashHeld = ReadInput(dashKey, false);
+            dashHeld = Yoshida_Input.GetButton(dashKey);
         }
 
         private void FixedUpdate()
@@ -116,7 +132,7 @@ namespace Yoshida.TestScene
             Vector2 velocity = GetMoveVelocity();
             if (knockbackRemaining > 0f)
             {
-                float remaining = Mathf.Clamp01(knockbackRemaining / knockbackDuration);
+                float remaining = knockbackDuration > 0f ? Mathf.Clamp01(knockbackRemaining / knockbackDuration) : 0f;
                 velocity = knockbackDirection * (knockbackPeakSpeed * Mathf.SmoothStep(0f, 1f, remaining));
                 knockbackElapsed += Time.fixedDeltaTime;
                 knockbackRemaining = knockbackDuration - knockbackElapsed;
@@ -131,6 +147,22 @@ namespace Yoshida.TestScene
             body.linearVelocity = velocityBeforeStep;
         }
 
+        /// <summary>移動方向を外から変える（1 = 右、-1 = 左）。</summary>
+        public void SetDirection(int direction)
+        {
+            moveDirection = direction >= 0 ? 1 : -1;
+            if (knockbackRemaining <= 0f)
+            {
+                FaceMoveDirection();
+            }
+        }
+
+        /// <summary>外から動き出させる／止める。</summary>
+        public void SetMoving(bool moving)
+        {
+            isMoving = moving;
+        }
+
         private Vector2 GetMoveVelocity()
         {
             float speed = dashHeld ? dashSpeed : moveSpeed;
@@ -141,6 +173,7 @@ namespace Yoshida.TestScene
             return new Vector2(x, y);
         }
 
+        /// <summary>壁や箱に当たる手前で止まるよう、横方向の速度を削る。</summary>
         private Vector2 StopAtObstacles(Vector2 velocity)
         {
             if (Mathf.Abs(velocity.x) < 0.001f)
@@ -148,22 +181,20 @@ namespace Yoshida.TestScene
                 return velocity;
             }
 
-            const float skin = 0.01f;
             float step = Time.fixedDeltaTime;
             Vector2 direction = velocity.x > 0f ? Vector2.right : Vector2.left;
             float travel = Mathf.Abs(velocity.x) * step;
-            int hitCount = body.Cast(direction, solidColliders, obstacleHits, travel + skin);
+            int hitCount = body.Cast(direction, solidColliders, obstacleHits, travel + Skin);
 
             for (int i = 0; i < hitCount; i++)
             {
                 RaycastHit2D hit = obstacleHits[i];
-                if (hit.collider.CompareTag("GameOver") ||
-                    (hit.rigidbody != null && hit.rigidbody.TryGetComponent<PlayerMove>(out _)))
+                if (ShouldPassThrough(hit))
                 {
                     continue;
                 }
 
-                if (hit.distance <= skin)
+                if (hit.distance <= Skin)
                 {
                     ColliderDistance2D separation = bodyCollider.Distance(hit.collider);
                     if (!separation.isValid || Vector2.Dot(direction, separation.normal) >= -0.01f)
@@ -176,17 +207,28 @@ namespace Yoshida.TestScene
                     continue;
                 }
 
-                travel = Mathf.Min(travel, Mathf.Max(0f, hit.distance - skin));
+                travel = Mathf.Min(travel, Mathf.Max(0f, hit.distance - Skin));
             }
 
             velocity.x = direction.x * travel / step;
             return velocity;
         }
 
+        private bool ShouldPassThrough(RaycastHit2D hit)
+        {
+            if (!string.IsNullOrEmpty(passThroughTag) && hit.collider.CompareTag(passThroughTag))
+            {
+                return true;
+            }
+
+            // プレイヤー同士は止まらずにぶつかって弾き合う。
+            return hit.rigidbody != null && hit.rigidbody.TryGetComponent<Yoshida_PlayerMove>(out _);
+        }
+
         private void OnCollisionEnter2D(Collision2D collision)
         {
             if (Time.timeScale == 0f || collision.contactCount == 0 || collision.rigidbody == null ||
-                !collision.rigidbody.TryGetComponent(out PlayerMove other) || !other.isActiveAndEnabled)
+                !collision.rigidbody.TryGetComponent(out Yoshida_PlayerMove other) || !other.isActiveAndEnabled)
             {
                 return;
             }
@@ -252,35 +294,6 @@ namespace Yoshida.TestScene
             {
                 playerSprite.flipX = rightFacingFlip ^ (facingDirection < 0);
             }
-        }
-
-        private static bool ReadInput(PlayerInputType input, bool pressedThisFrame)
-        {
-#if ENABLE_INPUT_SYSTEM
-            UnityEngine.InputSystem.Controls.ButtonControl button = input switch
-            {
-                PlayerInputType.Space => Keyboard.current?.spaceKey,
-                PlayerInputType.LeftShift => Keyboard.current?.leftShiftKey,
-                PlayerInputType.MouseLeft => Mouse.current?.leftButton,
-                PlayerInputType.MouseRight => Mouse.current?.rightButton,
-                _ => null
-            };
-
-            return button != null && (pressedThisFrame ? button.wasPressedThisFrame : button.isPressed);
-#elif ENABLE_LEGACY_INPUT_MANAGER
-            KeyCode key = input switch
-            {
-                PlayerInputType.Space => KeyCode.Space,
-                PlayerInputType.LeftShift => KeyCode.LeftShift,
-                PlayerInputType.MouseLeft => KeyCode.Mouse0,
-                PlayerInputType.MouseRight => KeyCode.Mouse1,
-                _ => KeyCode.None
-            };
-
-            return pressedThisFrame ? Input.GetKeyDown(key) : Input.GetKey(key);
-#else
-            return false;
-#endif
         }
     }
 }

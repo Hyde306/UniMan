@@ -1,7 +1,7 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-//ステージプレハブ高さ管理
-
+// ステージ区間プレハブのルートに付けて、区間の大きさを持たせる。
+// ピボット（このオブジェクトの位置）が区間の「下端の中央」になる前提。
 [DisallowMultipleComponent]
 public sealed class Yoshida_StagePiece : MonoBehaviour
 {

@@ -1,7 +1,8 @@
-using UnityEngine;
-using UnityEngine.SceneManagement;
+﻿using UnityEngine;
+using UnityEngine.Events;
+using Yoshida;
 
-//左右の進行方向を切り替えながら常に上へ進む
+// 左右の進行方向を切り替えながら常に上へ進むプレイヤー（縦スクロール用）。
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
 [DisallowMultipleComponent]
 public sealed class Yoshida_Player : MonoBehaviour
@@ -11,16 +12,26 @@ public sealed class Yoshida_Player : MonoBehaviour
     [SerializeField, Range(5f, 80f)] private float diagonalAngle = 45f;
     [SerializeField, Min(1f)] private float visualTurnSpeed = 2400f;
     [SerializeField] private bool snapVisualRotation = true;
+
+    [Tooltip("向きに合わせて回転させる見た目（任意）")]
     [SerializeField] private Transform visual;
 
     [Header("入力")]
-    [SerializeField] private KeyCode turnKey = KeyCode.Space;
+    [SerializeField] private Yoshida_InputButton turnButton = Yoshida_InputButton.Space;
     [SerializeField] private bool allowMouseClick = true;
 
+    [Header("当たり判定")]
+    [Tooltip("このタグのコライダーを壁・障害物として扱う")]
+    [SerializeField] private string wallTag = "Wall";
+
     [Header("ゲームオーバー")]
+    [Tooltip("未設定なら MainCamera")]
     [SerializeField] private UnityEngine.Camera gameplayCamera;
     [SerializeField, Min(1f)] private float deathDistanceBelowCamera = 7f;
-    [SerializeField] private KeyCode restartKey = KeyCode.R;
+    [SerializeField] private Yoshida_InputButton restartButton = Yoshida_InputButton.R;
+
+    [Tooltip("死んだ瞬間に呼ばれる（ゲームオーバー画面の表示など）")]
+    [SerializeField] private UnityEvent onDied = new UnityEvent();
 
     private Rigidbody2D body;
     private int horizontalDirection = 1;
@@ -31,6 +42,7 @@ public sealed class Yoshida_Player : MonoBehaviour
     private bool dead;
 
     public bool IsDead => dead;
+    public UnityEvent OnDied => onDied;
 
     private void Awake()
     {
@@ -51,26 +63,18 @@ public sealed class Yoshida_Player : MonoBehaviour
     {
         if (dead)
         {
-            if (Input.GetKeyDown(restartKey))
+            if (Yoshida_Input.GetButtonDown(restartButton))
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+                Yoshida_SceneUtility.ReloadCurrentScene();
             }
 
             return;
         }
 
-        if (Input.GetKeyDown(turnKey) || (allowMouseClick && Input.GetMouseButtonDown(0)))
+        if (Yoshida_Input.GetButtonDown(turnButton) ||
+            (allowMouseClick && Yoshida_Input.GetButtonDown(Yoshida_InputButton.MouseLeft)))
         {
-            horizontalDirection *= -1;
-            RefreshInputDirection();
-
-            // 壁から離れる方向に切り替えたときだけ、壁沿い移動を解除する。
-            if (touchingWall && Vector2.Dot(moveDirection, wallNormal) >= 0f)
-            {
-                touchingWall = false;
-            }
-
-            UpdateVisualDirection(true);
+            Turn();
         }
 
         UpdateVisualDirection(false);
@@ -92,6 +96,40 @@ public sealed class Yoshida_Player : MonoBehaviour
 
         Vector2 direction = touchingWall ? wallDirection : moveDirection;
         body.linearVelocity = direction.normalized * speed;
+    }
+
+    /// <summary>左右の進行方向を切り替える。ボタン入力以外（UI ボタンなど）から呼んでもよい。</summary>
+    public void Turn()
+    {
+        if (dead)
+        {
+            return;
+        }
+
+        horizontalDirection *= -1;
+        RefreshInputDirection();
+
+        // 壁から離れる方向に切り替えたときだけ、壁沿い移動を解除する。
+        if (touchingWall && Vector2.Dot(moveDirection, wallNormal) >= 0f)
+        {
+            touchingWall = false;
+        }
+
+        UpdateVisualDirection(true);
+    }
+
+    /// <summary>プレイヤーを倒す。他のスクリプトから呼んでもよい。</summary>
+    public void Die()
+    {
+        if (dead)
+        {
+            return;
+        }
+
+        dead = true;
+        body.linearVelocity = Vector2.zero;
+        Debug.Log($"GAME OVER - {restartButton} キーでリトライ", this);
+        onDied.Invoke();
     }
 
     private void RefreshInputDirection()
@@ -134,7 +172,7 @@ public sealed class Yoshida_Player : MonoBehaviour
 
     private void HandleWallCollision(Collision2D collision)
     {
-        if (dead || !collision.gameObject.CompareTag("Wall") || collision.contactCount == 0)
+        if (dead || !IsWall(collision.gameObject) || collision.contactCount == 0)
         {
             return;
         }
@@ -184,21 +222,14 @@ public sealed class Yoshida_Player : MonoBehaviour
 
     private void OnCollisionExit2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Wall"))
+        if (IsWall(collision.gameObject))
         {
             touchingWall = false;
         }
     }
 
-    private void Die()
+    private bool IsWall(GameObject other)
     {
-        if (dead)
-        {
-            return;
-        }
-
-        dead = true;
-        body.linearVelocity = Vector2.zero;
-        Debug.Log("GAME OVER - Rキーでリトライ", this);
+        return !string.IsNullOrEmpty(wallTag) && other.CompareTag(wallTag);
     }
 }
