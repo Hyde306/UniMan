@@ -67,7 +67,7 @@ public static class YoshidaVerticalRunnerSetup
 
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
         Yoshida_Stage generator = Object.FindFirstObjectByType<Yoshida_Stage>();
-        PlayerMove player = Object.FindFirstObjectByType<PlayerMove>();
+        Yoshida_Player player = Object.FindFirstObjectByType<Yoshida_Player>();
 
         if (generator == null || player == null)
         {
@@ -115,7 +115,7 @@ public static class YoshidaVerticalRunnerSetup
         }
 
         Yoshida_Stage generator = Object.FindFirstObjectByType<Yoshida_Stage>();
-        PlayerMove player = Object.FindFirstObjectByType<PlayerMove>();
+        Yoshida_Player player = Object.FindFirstObjectByType<Yoshida_Player>();
         Yoshida_Camera cameraFollow = Object.FindFirstObjectByType<Yoshida_Camera>();
 
         if (generator == null || player == null || cameraFollow == null || UnityEngine.Camera.main == null)
@@ -345,7 +345,7 @@ public static class YoshidaVerticalRunnerSetup
         markerRenderer.color = Color.white;
         markerRenderer.sortingOrder = 11;
 
-        PlayerMove playerController = player.AddComponent<PlayerMove>();
+        Yoshida_Player playerController = player.AddComponent<Yoshida_Player>();
         var playerProperties = new SerializedObject(playerController);
         playerProperties.FindProperty("visual").objectReferenceValue = visual.transform;
         playerProperties.FindProperty("gameplayCamera").objectReferenceValue = camera;

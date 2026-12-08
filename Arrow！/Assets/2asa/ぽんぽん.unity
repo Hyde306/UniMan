@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 70074093}
   - component: {fileID: 70074091}
   - component: {fileID: 70074096}
+  - component: {fileID: 70074098}
   - component: {fileID: 70074097}
   m_Layer: 0
   m_Name: Player1
@@ -296,7 +297,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 70074089}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3d391c34bcaaf54ab6700ff9096d4e7, type: 3}
+  m_Script: {fileID: 11500000, guid: b0e3467da4db95f40a5ea159e77104aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 5
@@ -305,9 +306,32 @@ MonoBehaviour:
   verticalRecoverySpeed: 4
   directionKey: 0
   dashKey: 1
-  passThroughTag: GameOver
   knockbackForce: 10
   dashKnockbackForce: 20
+  knockbackDuration: 0.2
+  facingBonus: 0.2
+  selfRecoil: 0.25
+  minimumImpactSpeed: 0.5
+--- !u!114 &70074098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 70074089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0e3467da4db95f40a5ea159e77104aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 5
+  dashSpeed: 10
+  startDirection: 1
+  verticalRecoverySpeed: 4
+  directionKey: 0
+  dashKey: 1
+  knockbackForce: 5
+  dashKnockbackForce: 12
   knockbackDuration: 0.2
   facingBonus: 0.2
   selfRecoil: 0.25
@@ -1567,16 +1591,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1036284793}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c3d391c34bcaaf54ab6700ff9096d4e7, type: 3}
+  m_Script: {fileID: 11500000, guid: b0e3467da4db95f40a5ea159e77104aa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 5
   dashSpeed: 10
-  startDirection: 1
+  startDirection: -1
   verticalRecoverySpeed: 4
   directionKey: 2
   dashKey: 3
-  passThroughTag: GameOver
   knockbackForce: 10
   dashKnockbackForce: 20
   knockbackDuration: 0.2
@@ -2110,6 +2133,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9348872afe035cc6a60a6f41c678fb47, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  sceneName: title
+  restartCurrentScene: 0
 --- !u!114 &1986213572
 MonoBehaviour:
   m_ObjectHideFlags: 0
