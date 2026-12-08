@@ -130,10 +130,9 @@ GameObject:
   - component: {fileID: 70074095}
   - component: {fileID: 70074094}
   - component: {fileID: 70074093}
+  - component: {fileID: 70074092}
   - component: {fileID: 70074091}
-  - component: {fileID: 70074096}
-  - component: {fileID: 70074098}
-  - component: {fileID: 70074097}
+  - component: {fileID: 70074090}
   m_Layer: 0
   m_Name: Player1
   m_TagString: Player
@@ -141,6 +140,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &70074090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 70074089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3eab4761c4d5c658a3f0be8fe1d0f32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameOverManager: {fileID: 1772467499}
+  gameOverTag: GameOver
 --- !u!50 &70074091
 Rigidbody2D:
   serializedVersion: 5
@@ -168,6 +181,30 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
+--- !u!114 &70074092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 70074089}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76ea49b6088e5cf4a9e5d38eb7d82170, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 5
+  dashSpeed: 10
+  startDirection: 1
+  verticalRecoverySpeed: 4
+  directionKey: 0
+  dashKey: 1
+  knockbackForce: 10
+  dashKnockbackForce: 20
+  knockbackDuration: 0.2
+  facingBonus: 0.2
+  selfRecoil: 0.25
+  minimumImpactSpeed: 0.5
 --- !u!58 &70074093
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -274,68 +311,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &70074096
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 70074089}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5af8822b352ad1d469e4da4af8e89e00, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameOverManager: {fileID: 1772467501}
-  gameOverTag: GameOver
---- !u!114 &70074097
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 70074089}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0e3467da4db95f40a5ea159e77104aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 5
-  dashSpeed: 10
-  startDirection: 1
-  verticalRecoverySpeed: 4
-  directionKey: 0
-  dashKey: 1
-  knockbackForce: 10
-  dashKnockbackForce: 20
-  knockbackDuration: 0.2
-  facingBonus: 0.2
-  selfRecoil: 0.25
-  minimumImpactSpeed: 0.5
---- !u!114 &70074098
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 70074089}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0e3467da4db95f40a5ea159e77104aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 5
-  dashSpeed: 10
-  startDirection: 1
-  verticalRecoverySpeed: 4
-  directionKey: 0
-  dashKey: 1
-  knockbackForce: 5
-  dashKnockbackForce: 12
-  knockbackDuration: 0.2
-  facingBonus: 0.2
-  selfRecoil: 0.25
-  minimumImpactSpeed: 0.5
 --- !u!1 &157169782
 GameObject:
   m_ObjectHideFlags: 0
@@ -502,7 +477,7 @@ GameObject:
   - component: {fileID: 459244983}
   - component: {fileID: 459244982}
   - component: {fileID: 459244981}
-  - component: {fileID: 459244984}
+  - component: {fileID: 459244980}
   m_Layer: 5
   m_Name: Restart
   m_TagString: Untagged
@@ -530,6 +505,20 @@ RectTransform:
   m_AnchoredPosition: {x: 100, y: -100}
   m_SizeDelta: {x: 100, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &459244980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459244978}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9348872afe035cc6a60a6f41c678fb47, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sceneName: 
+  restartCurrentScene: 1
 --- !u!114 &459244981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -574,8 +563,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 459244984}
-        m_TargetAssemblyTypeName: Button, Assembly-CSharp
+      - m_Target: {fileID: 459244980}
+        m_TargetAssemblyTypeName: Yoshida.TestScene.Button, Assembly-CSharp
         m_MethodName: ClickOnButton
         m_Mode: 1
         m_Arguments:
@@ -624,20 +613,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 459244978}
   m_CullTransparentMesh: 1
---- !u!114 &459244984
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 459244978}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4fac04c270716264e96b35154fac57c2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sceneName: 
-  restartCurrentScene: 1
 --- !u!1 &473006377
 GameObject:
   m_ObjectHideFlags: 0
@@ -983,7 +958,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -1146,7 +1121,6 @@ MonoBehaviour:
   - {fileID: 2544964962096094263, guid: 99f81919532987b4b8099463ffda1f8c, type: 3}
   - {fileID: 2544964962096094263, guid: 95f516a40cdc77448b82785fbd0d2eae, type: 3}
   - {fileID: 2544964962096094263, guid: 7c89996875e6a1a478e81d7e3c0ae4ee, type: 3}
-  - {fileID: 2544964962096094263, guid: ff8880935a8a92747aba03c4d04c28de, type: 3}
   dest: {fileID: 1871617991}
   blockHeight: 10
   startCount: 2
@@ -1425,9 +1399,9 @@ GameObject:
   - component: {fileID: 1036284799}
   - component: {fileID: 1036284798}
   - component: {fileID: 1036284797}
+  - component: {fileID: 1036284796}
   - component: {fileID: 1036284795}
-  - component: {fileID: 1036284800}
-  - component: {fileID: 1036284801}
+  - component: {fileID: 1036284794}
   m_Layer: 0
   m_Name: Player2
   m_TagString: Player
@@ -1435,6 +1409,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1036284794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036284793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3eab4761c4d5c658a3f0be8fe1d0f32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  gameOverManager: {fileID: 1772467499}
+  gameOverTag: GameOver
 --- !u!50 &1036284795
 Rigidbody2D:
   serializedVersion: 5
@@ -1462,6 +1450,30 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
+--- !u!114 &1036284796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1036284793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76ea49b6088e5cf4a9e5d38eb7d82170, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  moveSpeed: 5
+  dashSpeed: 10
+  startDirection: -1
+  verticalRecoverySpeed: 4
+  directionKey: 2
+  dashKey: 3
+  knockbackForce: 10
+  dashKnockbackForce: 20
+  knockbackDuration: 0.2
+  facingBonus: 0.2
+  selfRecoil: 0.25
+  minimumImpactSpeed: 0.5
 --- !u!58 &1036284797
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -1568,44 +1580,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1036284800
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1036284793}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5af8822b352ad1d469e4da4af8e89e00, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  gameOverManager: {fileID: 1772467501}
-  gameOverTag: GameOver
---- !u!114 &1036284801
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1036284793}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0e3467da4db95f40a5ea159e77104aa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 5
-  dashSpeed: 10
-  startDirection: -1
-  verticalRecoverySpeed: 4
-  directionKey: 2
-  dashKey: 3
-  knockbackForce: 10
-  dashKnockbackForce: 20
-  knockbackDuration: 0.2
-  facingBonus: 0.2
-  selfRecoil: 0.25
-  minimumImpactSpeed: 0.5
 --- !u!1 &1401703792
 GameObject:
   m_ObjectHideFlags: 0
@@ -1887,7 +1861,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1772467500}
-  - component: {fileID: 1772467501}
+  - component: {fileID: 1772467499}
   m_Layer: 0
   m_Name: GameOverManager
   m_TagString: Untagged
@@ -1895,22 +1869,7 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1772467500
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1772467498}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.7231898, y: -0.6678289, z: 0.017802529}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1772467501
+--- !u!114 &1772467499
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1928,6 +1887,21 @@ MonoBehaviour:
   - {fileID: 70074094}
   - {fileID: 1036284798}
   WinnerImage: {fileID: 301744444}
+--- !u!4 &1772467500
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772467498}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 2.7231898, y: -0.6678289, z: 0.017802529}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1871617986
 GameObject:
   m_ObjectHideFlags: 0
@@ -2093,7 +2067,6 @@ GameObject:
   - component: {fileID: 1986213573}
   - component: {fileID: 1986213572}
   - component: {fileID: 1986213571}
-  - component: {fileID: 1986213575}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -2179,8 +2152,8 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1986213575}
-        m_TargetAssemblyTypeName: Button, Assembly-CSharp
+      - m_Target: {fileID: 1986213571}
+        m_TargetAssemblyTypeName: Yoshida.TestScene.Button, Assembly-CSharp
         m_MethodName: ClickOnButton
         m_Mode: 1
         m_Arguments:
@@ -2229,20 +2202,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1986213569}
   m_CullTransparentMesh: 1
---- !u!114 &1986213575
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1986213569}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4fac04c270716264e96b35154fac57c2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  sceneName: title
-  restartCurrentScene: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

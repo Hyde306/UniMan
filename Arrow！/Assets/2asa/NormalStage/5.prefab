@@ -121,7 +121,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f7cc163a73e8984f8372540b5d1d076, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 1.5
+  moveSpeed: 3
 --- !u!4 &5805414465171105909 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6440431568897955264, guid: b309bd2f7a9cd1c4895873981024a28a, type: 3}
