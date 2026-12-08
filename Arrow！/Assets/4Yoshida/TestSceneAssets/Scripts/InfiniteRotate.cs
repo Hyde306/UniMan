@@ -1,7 +1,5 @@
 using UnityEngine;
 
-//‚Ì‚±‚¬‚è‰ñ‚·—p
-
 namespace Yoshida.TestScene
 {
     public class InfiniteRotate : MonoBehaviour
