@@ -2,7 +2,7 @@ using UnityEngine;
 
 //プレイヤーを追いかけるカメラ
 [DisallowMultipleComponent]
-public sealed class Yoshida_Camera : MonoBehaviour
+public sealed class Camera : MonoBehaviour
 {
     public static UnityEngine.Camera main => UnityEngine.Camera.main;
 

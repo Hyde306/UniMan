@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Yoshida.TestScene
 {
-    public class Yoshida_BackgroundManager : MonoBehaviour
+    public class BackgroundManager : MonoBehaviour
     {
         [SerializeField] private GameObject blankField;
         [SerializeField] private GameObject[] obstaclePrefabs;

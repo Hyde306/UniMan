@@ -15,7 +15,7 @@ namespace Yoshida.TestScene
     }
 
     [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
-    public class Yoshida_PlayerMove : MonoBehaviour
+    public class PlayerMove : MonoBehaviour
     {
         [Header("移動")]
         [SerializeField, Min(0f)] private float moveSpeed = 5f;

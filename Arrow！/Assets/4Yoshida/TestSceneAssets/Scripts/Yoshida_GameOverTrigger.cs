@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Yoshida.TestScene
 {
-    public class Yoshida_GameOverTrigger : MonoBehaviour
+    public class GameOverTrigger : MonoBehaviour
     {
         [SerializeField] private GameOverManager gameOverManager;
         [SerializeField] private string gameOverTag = "GameOver";

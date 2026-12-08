@@ -5,7 +5,7 @@ using UnityEngine;
 
 [DefaultExecutionOrder(-100)]
 [DisallowMultipleComponent]
-public sealed class Yoshida_Stage : MonoBehaviour
+public sealed class Stage : MonoBehaviour
 {
     [Header("ステージプレハブ")]
     [SerializeField] private GameObject startingStagePrefab;

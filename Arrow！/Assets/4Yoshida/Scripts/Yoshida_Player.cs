@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 //左右の進行方向を切り替えながら常に上へ進む
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
 [DisallowMultipleComponent]
-public sealed class Yoshida_Player : MonoBehaviour
+public sealed class Player : MonoBehaviour
 {
     [Header("移動")]
     [SerializeField, Min(0.1f)] private float speed = 7f;
