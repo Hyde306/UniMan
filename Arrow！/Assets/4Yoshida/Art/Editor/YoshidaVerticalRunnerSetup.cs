@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR
+#if UNITY_EDITOR
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -66,8 +66,8 @@ public static class YoshidaVerticalRunnerSetup
         ResizeExistingStagePrefabs();
 
         Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-        Yoshida_Stage generator = Object.FindFirstObjectByType<Yoshida_Stage>();
-        Yoshida_Player player = Object.FindFirstObjectByType<Yoshida_Player>();
+        Stage generator = Object.FindFirstObjectByType<Stage>();
+        Player player = Object.FindFirstObjectByType<Player>();
 
         if (generator == null || player == null)
         {
@@ -114,9 +114,9 @@ public static class YoshidaVerticalRunnerSetup
             throw new InvalidDataException($"{ScenePath}に{missingScriptCount}個のMissing Scriptがあります。");
         }
 
-        Yoshida_Stage generator = Object.FindFirstObjectByType<Yoshida_Stage>();
-        Yoshida_Player player = Object.FindFirstObjectByType<Yoshida_Player>();
-        Yoshida_Camera cameraFollow = Object.FindFirstObjectByType<Yoshida_Camera>();
+        Stage generator = Object.FindFirstObjectByType<Stage>();
+        Player player = Object.FindFirstObjectByType<Player>();
+        Camera cameraFollow = Object.FindFirstObjectByType<Camera>();
 
         if (generator == null || player == null || cameraFollow == null || UnityEngine.Camera.main == null)
         {
@@ -134,7 +134,7 @@ public static class YoshidaVerticalRunnerSetup
         for (int index = 0; index < stagePrefabs.arraySize; index++)
         {
             var stageObject = stagePrefabs.GetArrayElementAtIndex(index).objectReferenceValue as GameObject;
-            Yoshida_StagePiece stage = stageObject != null ? stageObject.GetComponent<Yoshida_StagePiece>() : null;
+            StagePiece stage = stageObject != null ? stageObject.GetComponent<StagePiece>() : null;
             bool hasExpectedSize = stage != null &&
                 Mathf.Approximately(stage.Width, StageWidth) &&
                 Mathf.Approximately(stage.Height, StageHeight);
@@ -177,7 +177,7 @@ public static class YoshidaVerticalRunnerSetup
     {
         var root = new GameObject(name);
         root.transform.localScale = new Vector3(StageScale, StageScale, 1f);
-        Yoshida_StagePiece stagePiece = root.AddComponent<Yoshida_StagePiece>();
+        StagePiece stagePiece = root.AddComponent<StagePiece>();
         stagePiece.SetSize(StageWidth, StageHeight);
 
         CreateBlock(root.transform, "Background", sprite, new Vector2(0f, BaseStageHeight * 0.5f),
@@ -206,7 +206,7 @@ public static class YoshidaVerticalRunnerSetup
         {
             string path = AssetDatabase.GUIDToAssetPath(guid);
             GameObject root = PrefabUtility.LoadPrefabContents(path);
-            Yoshida_StagePiece stagePiece = root.GetComponent<Yoshida_StagePiece>();
+            StagePiece stagePiece = root.GetComponent<StagePiece>();
 
             if (stagePiece == null)
             {
@@ -315,7 +315,6 @@ public static class YoshidaVerticalRunnerSetup
         cameraObject.AddComponent<UniversalAdditionalCameraData>();
 
         var player = new GameObject("Player");
-        player.tag = "Player";
         player.transform.position = Vector3.zero;
 
         Rigidbody2D body = player.AddComponent<Rigidbody2D>();
@@ -345,7 +344,7 @@ public static class YoshidaVerticalRunnerSetup
         markerRenderer.color = Color.white;
         markerRenderer.sortingOrder = 11;
 
-        Yoshida_Player playerController = player.AddComponent<Yoshida_Player>();
+        Player playerController = player.AddComponent<Player>();
         var playerProperties = new SerializedObject(playerController);
         playerProperties.FindProperty("visual").objectReferenceValue = visual.transform;
         playerProperties.FindProperty("gameplayCamera").objectReferenceValue = camera;
@@ -353,13 +352,13 @@ public static class YoshidaVerticalRunnerSetup
         playerProperties.FindProperty("snapVisualRotation").boolValue = true;
         playerProperties.ApplyModifiedPropertiesWithoutUndo();
 
-        Yoshida_Camera cameraFollow = cameraObject.AddComponent<Yoshida_Camera>();
+        Camera cameraFollow = cameraObject.AddComponent<Camera>();
         var cameraProperties = new SerializedObject(cameraFollow);
         cameraProperties.FindProperty("target").objectReferenceValue = player.transform;
         cameraProperties.ApplyModifiedPropertiesWithoutUndo();
 
         var stageGeneratorObject = new GameObject("StageGenerator");
-        Yoshida_Stage generator = stageGeneratorObject.AddComponent<Yoshida_Stage>();
+        Stage generator = stageGeneratorObject.AddComponent<Stage>();
         var generatorProperties = new SerializedObject(generator);
         generatorProperties.FindProperty("startingStagePrefab").objectReferenceValue = startStage;
         generatorProperties.FindProperty("player").objectReferenceValue = player.transform;

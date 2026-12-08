@@ -1,29 +1,41 @@
-﻿using UnityEngine;
+using UnityEngine;
+
+//�ʂ�߂����X�e�[�W����
 
 namespace Yoshida.TestScene
 {
-    /// <summary>
-    /// 【旧構成用・新しいシーンでは不要】
-    /// 以前はカメラにこれを付けて BackgroundManager を動かしていたが、
-    /// 今は Yoshida_BackgroundManager 単体で「生成・スクロール・削除」まで行う。
-    /// 付いている場合は、このカメラを BackgroundManager の基準カメラに設定するだけ。
-    /// （古いファイルを上書きコピーしてもエラーにならないよう残している。消してもOK）
-    /// </summary>
-    [AddComponentMenu("")]
+    [RequireComponent(typeof(UnityEngine.Camera))]
     public class Yoshida_DestroyBackground : MonoBehaviour
     {
-        [SerializeField] private Yoshida_BackgroundManager manager;
+        [SerializeField] private BackgroundManager manager;
+        [SerializeField, Min(1)] private int startCount = 2;
 
-        private void Awake()
+        private UnityEngine.Camera stageCamera;
+
+        private void Start()
         {
-            if (manager == null)
+            stageCamera = GetComponent<UnityEngine.Camera>();
+            for (int i = 0; i < startCount; i++)
             {
-                manager = FindFirstObjectByType<Yoshida_BackgroundManager>();
+                manager.SpawnBackground(i == 0);
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            manager.Scroll();
+            float halfBlock = manager.BlockHeight * 0.5f;
+            float top = stageCamera.transform.position.y + stageCamera.orthographicSize;
+            float bottom = stageCamera.transform.position.y - stageCamera.orthographicSize;
+
+            while (manager.NextCenterY - halfBlock <= top + manager.BlockHeight)
+            {
+                manager.SpawnBackground(false);
             }
 
-            if (manager != null && TryGetComponent(out UnityEngine.Camera attachedCamera))
+            while (manager.BlockCount > 1 && manager.FirstCenterY + halfBlock < bottom - manager.BlockHeight)
             {
-                manager.ViewCamera = attachedCamera;
+                manager.RemoveFirst();
             }
         }
     }
